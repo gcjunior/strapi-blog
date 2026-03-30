@@ -1,0 +1,47 @@
+# Production-style stack: Strapi + PostgreSQL with persistent volumes.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATABASE_USERNAME:-strapi}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-strapi}
+      POSTGRES_DB: ${DATABASE_NAME:-strapi}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - strapi
+
+  strapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    ports:
+      - "${PORT:-1337}:1337"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${DATABASE_NAME:-strapi}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-strapi}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-strapi}
+      DATABASE_POOL_MIN: "0"
+    volumes:
+      - uploads_data:/app/public/uploads
+    networks:
+      - strapi
+
+volumes:
+  postgres_data:
+  uploads_data:
+
+networks:
+  strapi:
+    driver: bridge

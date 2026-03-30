@@ -1,0 +1,35 @@
+{
+  "name": "strapi-blog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal blog / portfolio backend (Strapi 5 + PostgreSQL)",
+  "scripts": {
+    "build": "strapi build",
+    "console": "strapi console",
+    "deploy": "strapi deploy",
+    "dev": "strapi develop",
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "strapi": "strapi",
+    "upgrade": "npx @strapi/upgrade latest",
+    "upgrade:dry": "npx @strapi/upgrade latest --dry"
+  },
+  "dependencies": {
+    "@strapi/plugin-users-permissions": "5.40.0",
+    "@strapi/strapi": "5.40.0",
+    "pg": "^8.13.1",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.0.0",
+    "styled-components": "^6.0.0"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=20.0.0 <=24.x.x",
+    "npm": ">=6.0.0"
+  },
+  "strapi": {
+    "uuid": "8932dc40-421d-4df8-870e-c81765f6a977",
+    "installId": "11dfd350667037d888e7026b190377a7015ea4c14538bf8809cd15d039ebeca9"
+  }
+}
