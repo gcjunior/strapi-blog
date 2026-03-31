@@ -1,3 +1,5 @@
+# URL to access MVP: https://ethical-cows-47bceb7c71.strapiapp.com/admin/auth/login
+
 # Strapi Blog / Portfolio (v5 + PostgreSQL)
 
 Headless CMS backend with blog posts, portfolio projects, a combined `/api/home` feed, Users & Permissions (JWT), PostgreSQL, Docker, and an automatic seed (admin user, sample posts, and projects).
@@ -49,15 +51,15 @@ Default admin (from seed): `admin@example.com` / `Admin123!`
 
 ### REST API (prefix `/api`)
 
-| Endpoint | Description |
-|----------|-------------|
-| `GET /api/posts` | List posts (public) |
-| `GET /api/posts/:id` | Single post (public) |
-| `GET /api/projects` | List projects (public) |
-| `GET /api/projects/:id` | Single project (public) |
-| `GET /api/home` | Latest 5 posts + 5 projects (public) |
-| `POST/PUT/DELETE /api/posts` … | Authenticated (JWT) |
-| `POST/PUT/DELETE /api/projects` … | Authenticated (JWT) |
+| Endpoint                          | Description                          |
+| --------------------------------- | ------------------------------------ |
+| `GET /api/posts`                  | List posts (public)                  |
+| `GET /api/posts/:id`              | Single post (public)                 |
+| `GET /api/projects`               | List projects (public)               |
+| `GET /api/projects/:id`           | Single project (public)              |
+| `GET /api/home`                   | Latest 5 posts + 5 projects (public) |
+| `POST/PUT/DELETE /api/posts` …    | Authenticated (JWT)                  |
+| `POST/PUT/DELETE /api/projects` … | Authenticated (JWT)                  |
 
 Auth (Users & Permissions):
 
@@ -109,3 +111,93 @@ Uploads are stored under `public/uploads` and served by Strapi as static files (
 - **Admin** (`admin@example.com`) is the Strapi admin panel user. **Author** (`users-permissions` user with the same email) is used as the `author` relation on seeded posts.
 - Public role: `find` / `findOne` on posts and projects, `GET` home; mutations on posts and projects require a JWT from Users & Permissions.
 - Change `POSTGRES_*` / `DATABASE_*` in `.env` and `docker-compose*.yml` files to match your deployment.
+
+# End Points
+
+1. Login and get JWT
+   curl -X POST "http://localhost:1337/api/auth/local" \
+    -H "Content-Type: application/json" \
+    -d '{
+   "identifier": "admin@example.com",
+   "password": "Admin123!"
+   }'
+   Copy the jwt value from the response.
+
+2. Register a new user (optional)
+   curl -X POST "http://localhost:1337/api/auth/local/register" \
+    -H "Content-Type: application/json" \
+    -d '{
+   "username": "newuser",
+   "email": "newuser@example.com",
+   "password": "StrongPass123!"
+   }'
+
+3. Public GET endpoints
+   curl "http://localhost:1337/api/posts"
+   curl "http://localhost:1337/api/projects"
+   curl "http://localhost:1337/api/home"
+   curl "http://localhost:1337/api/posts/1"
+   curl "http://localhost:1337/api/projects/1"
+
+4. Create a post (protected)
+   TOKEN="<PASTE_JWT_HERE>"
+   curl -X POST "http://localhost:1337/api/posts" \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $TOKEN" \
+    -d '{
+   "data": {
+   "title": "My New Post",
+   "slug": "my-new-post",
+   "content": "<p>Hello from API</p>"
+   }
+   }'
+
+5. Update a post (protected)
+   TOKEN="<PASTE_JWT_HERE>"
+   curl -X PUT "http://localhost:1337/api/posts/1" \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $TOKEN" \
+    -d '{
+   "data": {
+   "title": "Updated Post Title"
+   }
+   }'
+
+6. Delete a post (protected)
+   TOKEN="<PASTE_JWT_HERE>"
+   curl -X DELETE "http://localhost:1337/api/posts/1" \
+    -H "Authorization: Bearer $TOKEN"
+7. Create/update/delete project (protected)
+
+TOKEN="<PASTE_JWT_HERE>"
+
+# Create
+
+curl -X POST "http://localhost:1337/api/projects" \
+ -H "Content-Type: application/json" \
+ -H "Authorization: Bearer $TOKEN" \
+ -d '{
+"data": {
+"title": "Portfolio API Project",
+"slug": "portfolio-api-project",
+"description": "<p>Project from API</p>",
+"githubLink": "https://github.com/example/repo",
+"liveLink": "https://example.com"
+}
+}'
+
+# Update
+
+curl -X PUT "http://localhost:1337/api/projects/1" \
+ -H "Content-Type: application/json" \
+ -H "Authorization: Bearer $TOKEN" \
+ -d '{
+"data": {
+"title": "Updated Project Title"
+}
+}'
+
+# Delete
+
+curl -X DELETE "http://localhost:1337/api/projects/1" \
+ -H "Authorization: Bearer $TOKEN"
